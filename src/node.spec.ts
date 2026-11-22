@@ -61,8 +61,8 @@ describe("Nodes", () => {
 
     it("should not clone recursively if not asked to", () => {
         const result = parse("<div foo=bar><div><div>");
-        expect(result.cloneNode(true)).toEqual(result);
-        expect(result.cloneNode(false)).not.toEqual(result);
+        expect(result.cloneNode(true)).toStrictEqual(result);
+        expect(result.cloneNode(false)).not.toStrictEqual(result);
         expect(result.cloneNode()).toHaveProperty("children", []);
     });
 
@@ -167,19 +167,6 @@ describe("Nodes", () => {
     );
 
     it.each(paths)("should read each child list once, $path", ({ depth }) => {
-        // Each list holds its child on the first read only.
-        const once = (child: node.ChildNode) => {
-            const element = new node.Element("b", {});
-            let wasRead = false;
-            Object.defineProperty(element, "children", {
-                get() {
-                    if (wasRead) return [];
-                    wasRead = true;
-                    return [child];
-                },
-            });
-            return element;
-        };
         const inner = once(new node.Element("i", {}));
         const root = nest(once(inner), depth);
         expect(descend(root.cloneNode(true), depth)).toHaveProperty(
@@ -226,17 +213,17 @@ describe("Nodes", () => {
         // We want to make sure TS is happy about the tagged types.
         const parent: node.ParentNode = new node.Document([]);
 
-        function setQuirks(element: node.ParentNode): void {
-            if (element.type === ElementType.Root) {
-                element["x-mode"] = "no-quirks";
-            }
-        }
-
         setQuirks(parent);
 
         expect(parent).toHaveProperty("x-mode", "no-quirks");
     });
 });
+
+function setQuirks(element: node.ParentNode): void {
+    if (element.type === ElementType.Root) {
+        element["x-mode"] = "no-quirks";
+    }
+}
 
 type Options = DomHandlerOptions & ParserOptions;
 function parse(data: string, options: Options = {}): NodeWithChildren {
@@ -249,6 +236,20 @@ function parse(data: string, options: Options = {}): NodeWithChildren {
     parser.end(data);
 
     return handler.root;
+}
+
+// Each list holds its child on the first read only.
+function once(child: node.ChildNode): node.Element {
+    const element = new node.Element("b", {});
+    let wasRead = false;
+    Object.defineProperty(element, "children", {
+        get() {
+            if (wasRead) return [];
+            wasRead = true;
+            return [child];
+        },
+    });
+    return element;
 }
 
 function nest(child: node.ChildNode, depth: number): node.ChildNode {
