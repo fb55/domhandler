@@ -527,13 +527,13 @@ function suspend(node: Node): CloneFrame | ChildNode {
     return {
         node,
         children,
-        // eslint-disable-next-line unicorn/no-new-array -- keep the list length at entry
+        // oxlint-disable-next-line unicorn/no-new-array -- keep the list length at entry
         clones: new Array<ChildNode>(length),
         index: 0,
     };
 }
 
-function cloneDeep(node: Node): ChildNode {
+function cloneOnStack(node: Node): ChildNode {
     const stack: CloneFrame[] = [];
     let current = suspend(node);
     while ("clones" in current || stack.length > 0) {
@@ -573,12 +573,13 @@ function cloneChildren(children: ChildNode[], depth: number): ChildNode[] {
     if (length === 1) {
         return 0 in children
             ? [cloneChild(children[0], depth)]
-            : Array<ChildNode>(1);
+            : // oxlint-disable-next-line unicorn/no-new-array -- keep the missing child as a hole
+              new Array<ChildNode>(1);
     }
-    // eslint-disable-next-line unicorn/no-new-array -- keep the list length at entry
+    // oxlint-disable-next-line unicorn/no-new-array -- keep the list length at entry
     const clones = new Array<ChildNode>(length);
     for (let index = 0; index < clones.length; index++) {
-        // eslint-disable-next-line unicorn/no-computed-property-existence-check -- map includes inherited indices
+        // Like `map`, include inherited indices.
         if (index in children) {
             clones[index] = cloneChild(children[index], depth);
         }
@@ -595,5 +596,5 @@ function linkSiblings(children: ChildNode[]): void {
 }
 
 function cloneChild(node: ChildNode, depth: number): ChildNode {
-    return depth === 1 ? cloneDeep(node) : copy(node, depth - 1);
+    return depth === 1 ? cloneOnStack(node) : copy(node, depth - 1);
 }
