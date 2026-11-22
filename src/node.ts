@@ -425,7 +425,7 @@ export function hasChildren(node: Node): node is ParentNode {
  */
 export function cloneNode<T extends Node>(node: T, shouldRecurse = false): T {
     // Below the native depth budget, parents wait on the explicit stack.
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Preserve the public generic return type for clones created by node kind.
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Cloning by node kind preserves the existing generic return signature.
     return copy(node, shouldRecurse ? 32 : 0) as Node as T;
 }
 
