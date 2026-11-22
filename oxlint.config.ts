@@ -1,5 +1,7 @@
 import { builtinModules } from "node:module";
+
 import { defineConfig, type OxlintConfig } from "oxlint";
+
 import manifest from "./package.json" with { type: "json" };
 
 const runtimePackages = Object.keys(manifest.dependencies);
@@ -142,6 +144,7 @@ const config: OxlintConfig = defineConfig({
         "typescript/no-import-type-side-effects": "error",
         "typescript/no-invalid-void-type": "error",
         "typescript/no-namespace": "error",
+        "typescript/no-non-null-assertion": "error",
         "typescript/no-require-imports": "error",
         "typescript/no-restricted-types": "error",
         "typescript/no-var-requires": "error",
@@ -161,17 +164,15 @@ const config: OxlintConfig = defineConfig({
 
         // DOM node type IDs are standardized numbers, and T is a conventional type parameter.
         ...off("no-magic-numbers", "id-length"),
-        // Node APIs use null for absent links and accept undefined for optional inputs.
-        ...off("unicorn/no-null", "unicorn/no-useless-undefined"),
+        // Node APIs use null for absent links.
+        ...off("unicorn/no-null"),
         // Modern syntax and the runtime's features are fine.
         ...off(
             "no-continue",
             "no-ternary",
             "no-nested-ternary",
             "unicorn/no-nested-ternary",
-            "no-await-in-loop",
             "promise/avoid-new",
-            "promise/prefer-await-to-then",
             "node/no-sync",
             "import/no-nodejs-modules",
         ),
@@ -189,7 +190,7 @@ const config: OxlintConfig = defineConfig({
             "no-inline-comments",
             "init-declarations",
         ),
-        // Keep the existing import and export order and module structure.
+        // Let the formatter sort imports and keep the existing module structure.
         ...off(
             "sort-imports",
             "import/consistent-type-specifier-style",
@@ -198,28 +199,18 @@ const config: OxlintConfig = defineConfig({
             "import/group-exports",
             "import/exports-last",
         ),
-        // TypeScript has the types (and infers them for readonly values and assertions).
+        // TypeScript supplies the JSDoc types, and mutable inputs are supported.
         ...off(
             "jsdoc/require-param-type",
             "jsdoc/require-returns-type",
             "jsdoc/require-yields-type",
             "jsdoc/require-throws-type",
             "typescript/prefer-readonly-parameter-types",
-            "typescript/no-unsafe-type-assertion",
-        ),
-        // Method signatures, mapped types, `{}` and type aliases are chosen for how they check and infer.
-        ...off(
-            "typescript/method-signature-style",
-            "typescript/consistent-indexed-object-style",
-            "typescript/consistent-type-definitions",
-            "typescript/ban-types",
-            "no-redeclare",
         ),
         // Tests import their APIs explicitly and check exact values.
         ...off(
             "vitest/prefer-expect-assertions",
             "vitest/no-importing-vitest-globals",
-            "vitest/require-hook",
             "vitest/max-expects",
             "vitest/prefer-to-be-truthy",
             "vitest/prefer-to-be-falsy",
@@ -280,6 +271,11 @@ const config: OxlintConfig = defineConfig({
                     "jsdoc/require-returns",
                 ),
             },
+        },
+        {
+            // Tests assert fixture shapes and index into objects during comparison.
+            files: ["**/*.spec.ts"],
+            rules: off("typescript/no-unsafe-type-assertion"),
         },
         {
             // A namespace keeps node constructors and predicates together in tests.
