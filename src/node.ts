@@ -281,7 +281,7 @@ interface Attribute {
  */
 export class Element extends NodeWithChildren {
     name: string;
-    attribs: { [name: string]: string };
+    attribs: Record<string, string>;
     type: ElementType.Tag | ElementType.Script | ElementType.Style;
 
     /**
@@ -306,7 +306,7 @@ export class Element extends NodeWithChildren {
      */
     constructor(
         name: string,
-        attribs: { [name: string]: string },
+        attribs: Record<string, string>,
         children: ChildNode[] = [],
         type:
             | ElementType.Tag
@@ -425,6 +425,7 @@ export function hasChildren(node: Node): node is ParentNode {
  */
 export function cloneNode<T extends Node>(node: T, shouldRecurse = false): T {
     // Below the native depth budget, parents wait on the explicit stack.
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Preserve the public generic return type for clones created by node kind.
     return copy(node, shouldRecurse ? 32 : 0) as Node as T;
 }
 
@@ -493,6 +494,7 @@ function copyOther(node: Node, depth: number): ChildNode {
             clone["x-mode"] = node["x-mode"];
         }
 
+        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Documents share the clone path of child nodes.
         return clone as Node as ChildNode;
     }
     if (isDirective(node)) {
@@ -556,6 +558,7 @@ function cloneOnStack(node: Node): ChildNode {
             stack.pop();
             linkSiblings(frame.clones);
             // As with recursion, the parent is read after its descendants.
+            // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Frames are created only for parent nodes.
             const clone = copy(frame.node, 0) as ParentNode;
             clone.children = frame.clones;
             for (const child of frame.clones) {
