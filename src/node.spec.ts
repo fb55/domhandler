@@ -1,6 +1,6 @@
 import { ElementType } from "domelementtype";
 import { Parser, type ParserOptions } from "htmlparser2";
-import { describe, expect, it } from "vitest";
+import { assert, describe, expect, it } from "vitest";
 
 import Handler, {
     type DomHandlerOptions,
@@ -97,7 +97,8 @@ describe("Nodes", () => {
         while (clone.children.length > 0) {
             const [child] = clone.children;
             expect(child.parent).toBe(clone);
-            clone = child as Element;
+            assert.instanceOf(child, Element);
+            clone = child;
             depth++;
         }
         expect(depth).toBe(100_000);
@@ -130,9 +131,11 @@ describe("Nodes", () => {
             document["x-mode"] = "quirks";
 
             const clone = descend(nest(document, depth).cloneNode(true), depth);
-            expect(clone).toBeInstanceOf(Document);
+            assert.instanceOf(clone, Document);
             expect(clone).toHaveProperty("x-mode", "quirks");
-            const { children } = (clone as Document).children[0] as Element;
+            const [element] = clone.children;
+            assert.instanceOf(element, Element);
+            const { children } = element;
             expect(children).toHaveLength(3);
             const [italic, cdata, bold] = children;
             expect(italic).toHaveProperty(["children", 0, "data"], "original");
@@ -155,11 +158,11 @@ describe("Nodes", () => {
             );
             const parent = new Element("div", {}, List.from([single, several]));
 
-            const clone = descend(
-                nest(parent, depth).cloneNode(true),
-                depth,
-            ) as Element;
-            const [italic, bold] = clone.children as Element[];
+            const clone = descend(nest(parent, depth).cloneNode(true), depth);
+            assert.instanceOf(clone, Element);
+            const [italic, bold] = clone.children;
+            assert.instanceOf(italic, Element);
+            assert.instanceOf(bold, Element);
             for (const list of [
                 clone.children,
                 italic.children,
@@ -270,7 +273,8 @@ function nest(child: ChildNode, depth: number): ChildNode {
 function descend(clone: Node, depth: number): Node {
     let result = clone;
     for (let level = 0; level < depth; level++) {
-        result = (result as Element).children[0];
+        assert.instanceOf(result, Element);
+        result = result.children[0];
     }
     return result;
 }
