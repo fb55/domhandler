@@ -6,8 +6,22 @@ import Handler, {
     type DomHandlerOptions,
     type NodeWithChildren,
 } from "./index.js";
-// oxlint-disable-next-line import/no-namespace -- A namespace keeps node constructors and predicates together in tests.
-import * as node from "./node.js";
+import {
+    CDATA,
+    type ChildNode,
+    Document,
+    Element,
+    hasChildren,
+    isCDATA,
+    isComment,
+    isDirective,
+    isDocument,
+    isTag,
+    isText,
+    Node,
+    type ParentNode,
+    Text,
+} from "./node.js";
 
 describe("Nodes", () => {
     it("should serialize to a Jest snapshot", () => {
@@ -69,10 +83,10 @@ describe("Nodes", () => {
     });
 
     it("should clone deeply nested nodes", () => {
-        const root = new node.Element("div", {});
+        const root = new Element("div", {});
         let leaf = root;
         for (let depth = 0; depth < 100_000; depth++) {
-            const child = new node.Element("div", {});
+            const child = new Element("div", {});
             child.parent = leaf;
             leaf.children.push(child);
             leaf = child;
@@ -83,7 +97,7 @@ describe("Nodes", () => {
         while (clone.children.length > 0) {
             const [child] = clone.children;
             expect(child.parent).toBe(clone);
-            clone = child as node.Element;
+            clone = child as Element;
             depth++;
         }
         expect(depth).toBe(100_000);
@@ -98,32 +112,31 @@ describe("Nodes", () => {
     it.each(paths)(
         "should read descendants before their parent's attributes, without children added meanwhile, $path",
         ({ depth }) => {
-            const text = new node.Text("original");
+            const text = new Text("original");
             // Reading the title changes the text and adds a child to the outer list.
             const attribs = {
                 get title() {
                     text.data = "updated";
-                    parent.children.push(new node.Text("added"));
+                    parent.children.push(new Text("added"));
                     return "label";
                 },
             };
-            const parent = new node.Element("div", attribs, [
-                new node.Element("i", {}, [text]),
-                new node.CDATA([new node.Text("data")]),
-                new node.Element("b", attribs),
+            const parent = new Element("div", attribs, [
+                new Element("i", {}, [text]),
+                new CDATA([new Text("data")]),
+                new Element("b", attribs),
             ]);
-            const document = new node.Document([parent]);
+            const document = new Document([parent]);
             document["x-mode"] = "quirks";
 
             const clone = descend(nest(document, depth).cloneNode(true), depth);
-            expect(clone).toBeInstanceOf(node.Document);
+            expect(clone).toBeInstanceOf(Document);
             expect(clone).toHaveProperty("x-mode", "quirks");
-            const { children } = (clone as node.Document)
-                .children[0] as node.Element;
+            const { children } = (clone as Document).children[0] as Element;
             expect(children).toHaveLength(3);
             const [italic, cdata, bold] = children;
             expect(italic).toHaveProperty(["children", 0, "data"], "original");
-            expect(cdata).toBeInstanceOf(node.CDATA);
+            expect(cdata).toBeInstanceOf(CDATA);
             expect(cdata).toHaveProperty(["children", 0, "data"], "data");
             expect(italic.next).toBe(cdata);
             expect(bold.prev).toBe(cdata);
@@ -134,27 +147,19 @@ describe("Nodes", () => {
         "should clone child lists into plain arrays, $path",
         ({ depth }) => {
             class List<T> extends Array<T> {}
-            const single = new node.Element(
-                "i",
-                {},
-                List.from([new node.Text("a")]),
-            );
-            const several = new node.Element(
+            const single = new Element("i", {}, List.from([new Text("a")]));
+            const several = new Element(
                 "b",
                 {},
-                List.from([new node.Text("b"), new node.Text("c")]),
+                List.from([new Text("b"), new Text("c")]),
             );
-            const parent = new node.Element(
-                "div",
-                {},
-                List.from([single, several]),
-            );
+            const parent = new Element("div", {}, List.from([single, several]));
 
             const clone = descend(
                 nest(parent, depth).cloneNode(true),
                 depth,
-            ) as node.Element;
-            const [italic, bold] = clone.children as node.Element[];
+            ) as Element;
+            const [italic, bold] = clone.children as Element[];
             for (const list of [
                 clone.children,
                 italic.children,
@@ -169,7 +174,7 @@ describe("Nodes", () => {
     );
 
     it.each(paths)("should read each child list once, $path", ({ depth }) => {
-        const inner = once(new node.Element("i", {}));
+        const inner = once(new Element("i", {}));
         const root = nest(once(inner), depth);
         expect(descend(root.cloneNode(true), depth)).toHaveProperty(
             ["children", 0, "children", 0, "name"],
@@ -188,7 +193,7 @@ describe("Nodes", () => {
     });
 
     it("should throw an error when cloning unsupported types", () => {
-        class Doctype extends node.Node {
+        class Doctype extends Node {
             type = ElementType.Doctype;
             nodeType = Number.NaN;
         }
@@ -201,19 +206,19 @@ describe("Nodes", () => {
     it("should detect tag types", () => {
         const result = parse("<div foo=bar><div><div>").children[0];
 
-        expect(node.isTag(result)).toBe(true);
-        expect(node.hasChildren(result)).toBe(true);
+        expect(isTag(result)).toBe(true);
+        expect(hasChildren(result)).toBe(true);
 
-        expect(node.isCDATA(result)).toBe(false);
-        expect(node.isText(result)).toBe(false);
-        expect(node.isComment(result)).toBe(false);
-        expect(node.isDirective(result)).toBe(false);
-        expect(node.isDocument(result)).toBe(false);
+        expect(isCDATA(result)).toBe(false);
+        expect(isText(result)).toBe(false);
+        expect(isComment(result)).toBe(false);
+        expect(isDirective(result)).toBe(false);
+        expect(isDocument(result)).toBe(false);
     });
 
     it("should support using tagged types", () => {
         // We want to make sure TS is happy about the tagged types.
-        const parent: node.ParentNode = new node.Document([]);
+        const parent: ParentNode = new Document([]);
 
         setQuirks(parent);
 
@@ -221,7 +226,7 @@ describe("Nodes", () => {
     });
 });
 
-function setQuirks(element: node.ParentNode): void {
+function setQuirks(element: ParentNode): void {
     if (element.type === ElementType.Root) {
         element["x-mode"] = "no-quirks";
     }
@@ -241,8 +246,8 @@ function parse(data: string, options: Options = {}): NodeWithChildren {
 }
 
 // Each list holds its child on the first read only.
-function once(child: node.ChildNode): node.Element {
-    const element = new node.Element("b", {});
+function once(child: ChildNode): Element {
+    const element = new Element("b", {});
     let wasRead = false;
     Object.defineProperty(element, "children", {
         get() {
@@ -254,18 +259,18 @@ function once(child: node.ChildNode): node.Element {
     return element;
 }
 
-function nest(child: node.ChildNode, depth: number): node.ChildNode {
+function nest(child: ChildNode, depth: number): ChildNode {
     let result = child;
     for (let level = 0; level < depth; level++) {
-        result = new node.Element("div", {}, [result]);
+        result = new Element("div", {}, [result]);
     }
     return result;
 }
 
-function descend(clone: node.Node, depth: number): node.Node {
+function descend(clone: Node, depth: number): Node {
     let result = clone;
     for (let level = 0; level < depth; level++) {
-        result = (result as node.Element).children[0];
+        result = (result as Element).children[0];
     }
     return result;
 }
