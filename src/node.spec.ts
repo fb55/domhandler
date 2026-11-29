@@ -66,6 +66,128 @@ describe("Nodes", () => {
         expect(result.cloneNode()).toHaveProperty("children", []);
     });
 
+    it("should clone deeply nested nodes", () => {
+        const root = new node.Element("div", {});
+        let leaf = root;
+        for (let depth = 0; depth < 100_000; depth++) {
+            const child = new node.Element("div", {});
+            child.parent = leaf;
+            leaf.children.push(child);
+            leaf = child;
+        }
+
+        let clone = root.cloneNode(true);
+        let depth = 0;
+        while (clone.children.length > 0) {
+            const [child] = clone.children;
+            expect(child.parent).toBe(clone);
+            clone = child as node.Element;
+            depth++;
+        }
+        expect(depth).toBe(100_000);
+    });
+
+    // The first 32 levels are cloned recursively, the levels below them on an explicit stack.
+    const paths = [
+        { path: "recursively", depth: 0 },
+        { path: "on the explicit stack", depth: 32 },
+    ];
+
+    it.each(paths)(
+        "should read descendants before their parent's attributes, without children added meanwhile, $path",
+        ({ depth }) => {
+            const text = new node.Text("original");
+            // Reading the title changes the text and adds a child to the outer list.
+            const attribs = {
+                get title() {
+                    text.data = "updated";
+                    parent.children.push(new node.Text("added"));
+                    return "label";
+                },
+            };
+            const parent = new node.Element("div", attribs, [
+                new node.Element("i", {}, [text]),
+                new node.CDATA([new node.Text("data")]),
+                new node.Element("b", attribs),
+            ]);
+            const document = new node.Document([parent]);
+            document["x-mode"] = "quirks";
+
+            const clone = descend(nest(document, depth).cloneNode(true), depth);
+            expect(clone).toBeInstanceOf(node.Document);
+            expect(clone).toHaveProperty("x-mode", "quirks");
+            const { children } = (clone as node.Document)
+                .children[0] as node.Element;
+            expect(children).toHaveLength(3);
+            const [italic, cdata, bold] = children;
+            expect(italic).toHaveProperty(["children", 0, "data"], "original");
+            expect(cdata).toBeInstanceOf(node.CDATA);
+            expect(cdata).toHaveProperty(["children", 0, "data"], "data");
+            expect(italic.next).toBe(cdata);
+            expect(bold.prev).toBe(cdata);
+        },
+    );
+
+    it.each(paths)(
+        "should clone child lists into plain arrays, $path",
+        ({ depth }) => {
+            class List<T> extends Array<T> {}
+            const single = new node.Element(
+                "i",
+                {},
+                List.from([new node.Text("a")]),
+            );
+            const several = new node.Element(
+                "b",
+                {},
+                List.from([new node.Text("b"), new node.Text("c")]),
+            );
+            const parent = new node.Element(
+                "div",
+                {},
+                List.from([single, several]),
+            );
+
+            const clone = descend(
+                nest(parent, depth).cloneNode(true),
+                depth,
+            ) as node.Element;
+            const [italic, bold] = clone.children as node.Element[];
+            for (const list of [
+                clone.children,
+                italic.children,
+                bold.children,
+            ]) {
+                expect(Object.getPrototypeOf(list)).toBe(Array.prototype);
+            }
+            expect(italic).toHaveProperty(["children", 0, "data"], "a");
+            expect(bold).toHaveProperty(["children", 1, "data"], "c");
+            expect(bold.children[1].prev).toBe(bold.children[0]);
+        },
+    );
+
+    it.each(paths)("should read each child list once, $path", ({ depth }) => {
+        // Each list holds its child on the first read only.
+        const once = (child: node.ChildNode) => {
+            const element = new node.Element("b", {});
+            let wasRead = false;
+            Object.defineProperty(element, "children", {
+                get() {
+                    if (wasRead) return [];
+                    wasRead = true;
+                    return [child];
+                },
+            });
+            return element;
+        };
+        const inner = once(new node.Element("i", {}));
+        const root = nest(once(inner), depth);
+        expect(descend(root.cloneNode(true), depth)).toHaveProperty(
+            ["children", 0, "children", 0, "name"],
+            "i",
+        );
+    });
+
     it("should clone startIndex and endIndex", () => {
         const result = parse("<div foo=bar><div><div>", {
             withStartIndices: true,
@@ -127,4 +249,20 @@ function parse(data: string, options: Options = {}): NodeWithChildren {
     parser.end(data);
 
     return handler.root;
+}
+
+function nest(child: node.ChildNode, depth: number): node.ChildNode {
+    let result = child;
+    for (let level = 0; level < depth; level++) {
+        result = new node.Element("div", {}, [result]);
+    }
+    return result;
+}
+
+function descend(clone: node.Node, depth: number): node.Node {
+    let result = clone;
+    for (let level = 0; level < depth; level++) {
+        result = (result as node.Element).children[0];
+    }
+    return result;
 }
