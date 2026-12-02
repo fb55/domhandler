@@ -1,0 +1,38 @@
+src/index.spec.ts
+  s_44642a6e829a7e::t_1ed460e1bd564a 1-2,26
+oxlint.config.ts
+  s_44642a6e829a7e::t_1ed460e1bd564a 83-89
+src/node.spec.ts
+  s_44642a6e829a7e::t_ee9a44126c309a 9-24,86,89,100,115,120,124-127,129,133,135,139,150-151,154,156,161-162,177,196,209-210,212-216,221,229
+  s_29b50764d3270c::t_709a4c0ab31d6b 249-250
+  s_29b50764d3270c::t_70917a2b311638 262,265,270,273
+src/index.ts
+  s_44642a6e829a7e::t_6d606af58e2a1b 101-103,106-107,110-111,114,116
+  s_44642a6e829a7e::t_1ed460e1bd564a 104,115
+src/node.ts
+  s_29b50764d3270c::t_2057dcf554690b 430
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "4ca47ae307fe6444b66103dcc90b7363a454b0ac",
+  "prompts": {},
+  "sessions": {
+    "s_29b50764d3270c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01625aa5-f2f7-4cd0-b09a-7c487d318702",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Felix Boehm <188768+fb55@users.noreply.github.com>"
+    },
+    "s_44642a6e829a7e": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20627-396d-7263-8e96-a6cc415c4b7c",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": null
+    }
+  }
+}
