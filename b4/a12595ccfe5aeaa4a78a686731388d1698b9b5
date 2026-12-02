@@ -1,0 +1,31 @@
+src/node.spec.ts
+  s_44642a6e829a7e::t_ee9a44126c309a 101,134,136-138,161-165
+  s_29b50764d3270c::t_70917a2b311638 276-277
+  s_29b50764d3270c::t_32beeca31e5670 3,100
+src/index.spec.ts
+  s_29b50764d3270c::t_e32781d0ff5e3b 24-27,30,32-33,40,60
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b4a12595ccfe5aeaa4a78a686731388d1698b9b5",
+  "prompts": {},
+  "sessions": {
+    "s_29b50764d3270c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01625aa5-f2f7-4cd0-b09a-7c487d318702",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Felix Boehm <188768+fb55@users.noreply.github.com>"
+    },
+    "s_44642a6e829a7e": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20627-396d-7263-8e96-a6cc415c4b7c",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": null
+    }
+  }
+}
