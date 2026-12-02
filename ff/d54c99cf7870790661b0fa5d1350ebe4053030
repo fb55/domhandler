@@ -1,0 +1,31 @@
+oxfmt.config.ts
+  s_29b50764d3270c::t_5ba67d99a10d0c 6-7
+oxlint.config.ts
+  s_29b50764d3270c::t_7604f715b51212 2,4,112,145,156,238-242
+package.json
+  s_29b50764d3270c::t_0fe212b29b8cad 5-9,11-14,19-25,59-61
+src/index.spec.ts
+  s_29b50764d3270c::t_7c8f4632cdb7d7 3,6
+src/index.ts
+  s_29b50764d3270c::t_86fd3c008ce5e8 2,144-145,154
+src/node.spec.ts
+  s_29b50764d3270c::t_02c3bb0baf9f24 4
+src/node.ts
+  s_29b50764d3270c::t_6ebd09f00bb4d1 284,309,428,497,561
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ffd54c99cf7870790661b0fa5d1350ebe4053030",
+  "prompts": {},
+  "sessions": {
+    "s_29b50764d3270c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01625aa5-f2f7-4cd0-b09a-7c487d318702",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Felix Boehm <188768+fb55@users.noreply.github.com>"
+    }
+  }
+}
