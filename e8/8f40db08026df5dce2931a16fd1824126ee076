@@ -1,0 +1,49 @@
+src/index.ts
+  s_4495b45e57ab2c::t_84f0aaa063366a 2
+  s_ed199f82bd8a64::t_771ed5156e154c 144,154
+src/index.spec.ts
+  s_4495b45e57ab2c::t_84f0aaa063366a 3,6
+src/node.ts
+  s_4495b45e57ab2c::t_8b42b9eef8a208 284,309
+  s_29b50764d3270c::t_6ebd09f00bb4d1 497,561
+  s_29b50764d3270c::t_2057dcf554690b 428
+oxlint.config.ts
+  s_4495b45e57ab2c::t_84f0aaa063366a 2,4
+  s_ed199f82bd8a64::t_91f5d5251abb1f 147,167-168,193,202,275-279
+oxfmt.config.ts
+  s_ed199f82bd8a64::t_c06404ab9324c1 6
+src/node.spec.ts
+  s_ed199f82bd8a64::t_f55db0a540ba9d 4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e88f40db08026df5dce2931a16fd1824126ee076",
+  "prompts": {},
+  "sessions": {
+    "s_29b50764d3270c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01625aa5-f2f7-4cd0-b09a-7c487d318702",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Felix Boehm <188768+fb55@users.noreply.github.com>"
+    },
+    "s_4495b45e57ab2c": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a204e0-37fa-7521-a313-2ca5c918ac99",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Felix Boehm <188768+fb55@users.noreply.github.com>"
+    },
+    "s_ed199f82bd8a64": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "04dcc877-8dc6-449f-8442-9e5e7d3f3186",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Felix Boehm <188768+fb55@users.noreply.github.com>"
+    }
+  }
+}
