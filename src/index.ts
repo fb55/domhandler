@@ -101,8 +101,9 @@ export class DomHandler {
             elementCB = options;
             options = defaultOptions;
         }
-        if (typeof callback === "object") {
-            options = callback;
+        const rawCallback: unknown = callback;
+        if (typeof rawCallback === "object" && rawCallback !== null) {
+            options = rawCallback as DomHandlerOptions;
             callback = undefined;
         }
 
