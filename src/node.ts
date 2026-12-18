@@ -1,6 +1,3 @@
-/* oxlint-disable typescript/class-literal-property-style -- Keep DOM-compatible nodeType getters on the prototype. */
-/* oxlint-disable jsdoc/require-returns -- The DOM alias summaries already describe what their getters return. */
-
 import { ElementType, isTag as isTagRaw } from "domelementtype";
 
 interface SourceCodeLocation {
@@ -428,7 +425,7 @@ export function hasChildren(node: Node): node is ParentNode {
  */
 export function cloneNode<T extends Node>(node: T, shouldRecurse = false): T {
     // Below the native depth budget, parents wait on the explicit stack.
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Cloning by node kind preserves the existing generic return signature.
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The public API returns T, but the implementation constructs clones by built-in node kind.
     return copy(node, shouldRecurse ? 32 : 0) as Node as T;
 }
 

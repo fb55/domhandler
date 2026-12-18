@@ -79,6 +79,9 @@ const config: OxlintConfig = defineConfig({
             { argsIgnorePattern: "^_", varsIgnorePattern: "^_" },
         ],
         "typescript/no-unnecessary-condition": "error",
+        "typescript/class-literal-property-style": ["error", "getters"],
+        // Getter summaries describe the value they expose.
+        "jsdoc/require-returns": ["error", { checkGetters: false }],
         "vitest/consistent-test-filename": [
             "error",
             { pattern: String.raw`\.spec\.ts$` },
@@ -261,11 +264,6 @@ const config: OxlintConfig = defineConfig({
                     { allowNullableBoolean: true },
                 ],
             },
-        },
-        {
-            // Tests assert fixture shapes and index into objects during comparison.
-            files: ["**/*.spec.ts"],
-            rules: off("typescript/no-unsafe-type-assertion"),
         },
     ],
 });
