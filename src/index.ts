@@ -1,4 +1,5 @@
 import { ElementType } from "domelementtype";
+
 import {
     CDATA,
     type ChildNode,
@@ -141,6 +142,7 @@ export class DomHandler {
     onclosetag(): void {
         this.lastNode = null;
 
+        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Each closing tag matches an element pushed above the document root.
         const element = this.tagStack.pop() as Element;
 
         if (this.options.withEndIndices && this.parser) {
@@ -150,7 +152,7 @@ export class DomHandler {
         if (this.elementCB) this.elementCB(element);
     }
 
-    onopentag(name: string, attribs: { [key: string]: string }): void {
+    onopentag(name: string, attribs: Record<string, string>): void {
         const type = this.options.xmlMode ? ElementType.Tag : undefined;
         const element = new Element(name, attribs, undefined, type);
         this.addNode(element);
