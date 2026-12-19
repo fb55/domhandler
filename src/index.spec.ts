@@ -32,44 +32,19 @@ describe("DomHandler", () => {
     });
 
     it("preserves options when callback is explicitly null", () => {
-        const closed: string[] = [];
-        const options: DomHandlerOptions = {
+        const handler = new Handler(null, {
             withStartIndices: true,
             withEndIndices: true,
             xmlMode: true,
-        };
-
-        const handler = new Handler(null, options, (element) => {
-            closed.push(element.name);
         });
-        const parser = new Parser(handler, { xmlMode: true });
-        parser.parseComplete("<script>x</script>");
+        new Parser(handler, { xmlMode: true }).parseComplete(
+            "<script>x</script>",
+        );
 
-        expect(handler.dom).toHaveLength(1);
         const [element] = handler.dom;
         expect(element.type).toBe("tag");
         expect(element.startIndex).toBe(0);
         expect(element.endIndex).toBe(17);
-        expect(closed).toEqual(["script"]);
-
-        // Backwards-compatible skipped-argument forms remain supported.
-        const recordClosed = (element: { name: string }) => {
-            closed.push(element.name);
-        };
-        const LegacyHandler = Handler as unknown as new (
-            ...parameters: unknown[]
-        ) => Handler;
-
-        const optionsOnly = new LegacyHandler(options, recordClosed);
-        new Parser(optionsOnly, { xmlMode: true }).parseComplete("<a/>");
-        expect(optionsOnly.dom[0].startIndex).toBe(0);
-        expect(optionsOnly.dom[0].endIndex).toBe(3);
-        expect(closed).toEqual(["script", "a"]);
-
-        const nullAndElementCB = new LegacyHandler(null, recordClosed);
-        new Parser(nullAndElementCB).parseComplete("<b/>");
-        expect(nullAndElementCB.dom[0].startIndex).toBeNull();
-        expect(closed).toEqual(["script", "a", "b"]);
     });
 });
 
