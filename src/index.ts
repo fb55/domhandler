@@ -102,7 +102,7 @@ export class DomHandler {
             elementCB = options;
             options = defaultOptions;
         }
-        if (typeof callback === "object") {
+        if (callback !== null && typeof callback === "object") {
             options = callback;
             callback = undefined;
         }

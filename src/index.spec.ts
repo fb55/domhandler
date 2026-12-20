@@ -30,6 +30,22 @@ describe("DomHandler", () => {
         expect(streamed).toStrictEqual(complete);
         compare(streamed, expected);
     });
+
+    it("preserves options when callback is explicitly null", () => {
+        const handler = new Handler(null, {
+            withStartIndices: true,
+            withEndIndices: true,
+            xmlMode: true,
+        });
+        new Parser(handler, { xmlMode: true }).parseComplete(
+            "<script>x</script>",
+        );
+
+        const [element] = handler.dom;
+        expect(element.type).toBe("tag");
+        expect(element.startIndex).toBe(0);
+        expect(element.endIndex).toBe(17);
+    });
 });
 
 function parse(
