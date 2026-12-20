@@ -176,6 +176,28 @@ describe("Nodes", () => {
         },
     );
 
+    it.each(paths)(
+        "should clone sparse child lists, keeping the holes, $path",
+        ({ depth }) => {
+            const children: ChildNode[] = [];
+            children[0] = new Text("a");
+            children[2] = new Text("c");
+            const parent = new Element("div", {}, children);
+
+            const clone = descend(nest(parent, depth).cloneNode(true), depth);
+            assert.instanceOf(clone, Element);
+            expect(clone.children).toHaveLength(3);
+            expect(1 in clone.children).toBe(false);
+            const [first, , last] = clone.children;
+            expect(first).toHaveProperty("data", "a");
+            expect(last).toHaveProperty("data", "c");
+            expect(first.parent).toBe(clone);
+            expect(last.parent).toBe(clone);
+            expect(first.next).toBe(last);
+            expect(last.prev).toBe(first);
+        },
+    );
+
     it.each(paths)("should read each child list once, $path", ({ depth }) => {
         const inner = once(new Element("i", {}));
         const root = nest(once(inner), depth);

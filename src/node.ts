@@ -444,8 +444,9 @@ function copy(node: Node, depth: number): ChildNode {
             children,
             node.type,
         );
-        for (const child of children) {
-            child.parent = clone;
+        for (let index = 0; index < children.length; index++) {
+            // Child lists can be sparse; skip the holes.
+            if (index in children) children[index].parent = clone;
         }
 
         if (node.namespace != null) {
@@ -478,16 +479,18 @@ function copyOther(node: Node, depth: number): ChildNode {
     if (isCDATA(node)) {
         const children = depth ? cloneChildren(node.children, depth) : [];
         const clone = new CDATA(children);
-        for (const child of children) {
-            child.parent = clone;
+        for (let index = 0; index < children.length; index++) {
+            // Child lists can be sparse; skip the holes.
+            if (index in children) children[index].parent = clone;
         }
         return clone;
     }
     if (isDocument(node)) {
         const children = depth ? cloneChildren(node.children, depth) : [];
         const clone = new Document(children);
-        for (const child of children) {
-            child.parent = clone;
+        for (let index = 0; index < children.length; index++) {
+            // Child lists can be sparse; skip the holes.
+            if (index in children) children[index].parent = clone;
         }
 
         if (node["x-mode"]) {
@@ -561,8 +564,10 @@ function cloneOnStack(node: Node): ChildNode {
             // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Frames are created only for parent nodes.
             const clone = copy(frame.node, 0) as ParentNode;
             clone.children = frame.clones;
-            for (const child of frame.clones) {
-                child.parent = clone;
+            for (let index = 0; index < frame.clones.length; index++) {
+                if (index in frame.clones) {
+                    frame.clones[index].parent = clone;
+                }
             }
             current = clone as ChildNode;
         }
@@ -592,9 +597,16 @@ function cloneChildren(children: ChildNode[], depth: number): ChildNode[] {
 }
 
 function linkSiblings(children: ChildNode[]): void {
-    for (let index = 1; index < children.length; index++) {
-        children[index].prev = children[index - 1];
-        children[index - 1].next = children[index];
+    // Child lists can be sparse; link the present children to each other.
+    let previous: ChildNode | undefined;
+    for (let index = 0; index < children.length; index++) {
+        if (!(index in children)) continue;
+        const child = children[index];
+        if (previous) {
+            child.prev = previous;
+            previous.next = child;
+        }
+        previous = child;
     }
 }
 
