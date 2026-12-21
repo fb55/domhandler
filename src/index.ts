@@ -217,9 +217,10 @@ export class DomHandler {
 
     protected addNode(node: ChildNode): void {
         const parent = this.tagStack[this.tagStack.length - 1];
-        const previousSibling = parent.children[parent.children.length - 1] as
-            | ChildNode
-            | undefined;
+        const previousSibling =
+            parent.children.length === 0
+                ? undefined
+                : parent.children[parent.children.length - 1];
 
         if (this.options.withStartIndices && this.parser) {
             node.startIndex = this.parser.startIndex;
