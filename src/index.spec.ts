@@ -28,6 +28,7 @@ describe("DomHandler", () => {
         const [streamed, complete] = parse(html, options);
 
         expect(streamed).toStrictEqual(complete);
+
         compare(streamed, expected);
     });
 
@@ -42,6 +43,7 @@ describe("DomHandler", () => {
         );
 
         const [element] = handler.dom;
+
         expect(element.type).toBe("tag");
         expect(element.startIndex).toBe(0);
         expect(element.endIndex).toBe(17);
@@ -56,6 +58,7 @@ function parse(
 
     const handler = new Handler((error: Error | null, actual: Node[]) => {
         expect(error).toBeNull();
+
         results.push(actual);
     }, options);
 
@@ -87,6 +90,7 @@ function compare(actual: unknown, expected: unknown): void {
         for (const [property, value] of Object.entries(expected)) {
             // oxlint-disable-next-line vitest/no-conditional-expect -- The recursive comparison checks each expected object property.
             expect(actual).toHaveProperty([property]);
+
             compare(Reflect.get(actual, property), value);
         }
     }

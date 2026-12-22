@@ -28,6 +28,7 @@ describe("Nodes", () => {
         const result = parse(
             "<html><!-- A Comment --><title>The Title</title><body>Hello world<input disabled type=text></body></html>",
         );
+
         expect(result).toMatchInlineSnapshot(`
             Document {
               "children": [
@@ -64,12 +65,14 @@ describe("Nodes", () => {
                 <script><![CDATA[secret script]]></script>
             </html>`,
         );
+
         expect(result.cloneNode(true)).toStrictEqual(result);
     });
 
     it("should preserve XML element types when cloning", () => {
         const result = parse("<script>text</script>", { xmlMode: true });
         const element = result.children[0];
+
         expect(element.type).toBe(ElementType.Tag);
         expect(element.cloneNode().type).toBe(ElementType.Tag);
         expect(result.cloneNode(true)).toStrictEqual(result);
@@ -77,6 +80,7 @@ describe("Nodes", () => {
 
     it("should not clone recursively if not asked to", () => {
         const result = parse("<div foo=bar><div><div>");
+
         expect(result.cloneNode(true)).toStrictEqual(result);
         expect(result.cloneNode(false)).not.toStrictEqual(result);
         expect(result.cloneNode()).toHaveProperty("children", []);
@@ -96,11 +100,14 @@ describe("Nodes", () => {
         let depth = 0;
         while (clone.children.length > 0) {
             const [child] = clone.children;
+
             expect(child.parent).toBe(clone);
+
             assert.instanceOf(child, Element);
             clone = child;
             depth++;
         }
+
         expect(depth).toBe(100_000);
     });
 
@@ -132,12 +139,17 @@ describe("Nodes", () => {
 
             const clone = descend(nest(document, depth).cloneNode(true), depth);
             assert.instanceOf(clone, Document);
+
             expect(clone).toHaveProperty("x-mode", "quirks");
+
             const [element] = clone.children;
             assert.instanceOf(element, Element);
             const { children } = element;
+
             expect(children).toHaveLength(3);
+
             const [italic, cdata, bold] = children;
+
             expect(italic).toHaveProperty(["children", 0, "data"], "original");
             expect(cdata).toBeInstanceOf(CDATA);
             expect(cdata).toHaveProperty(["children", 0, "data"], "data");
@@ -170,6 +182,7 @@ describe("Nodes", () => {
             ]) {
                 expect(Object.getPrototypeOf(list)).toBe(Array.prototype);
             }
+
             expect(italic).toHaveProperty(["children", 0, "data"], "a");
             expect(bold).toHaveProperty(["children", 1, "data"], "c");
             expect(bold.children[1].prev).toBe(bold.children[0]);
@@ -179,6 +192,7 @@ describe("Nodes", () => {
     it.each(paths)("should read each child list once, $path", ({ depth }) => {
         const inner = once(new Element("i", {}));
         const root = nest(once(inner), depth);
+
         expect(descend(root.cloneNode(true), depth)).toHaveProperty(
             ["children", 0, "children", 0, "name"],
             "i",
@@ -191,6 +205,7 @@ describe("Nodes", () => {
             withEndIndices: true,
         }).children[0];
         const clone = result.cloneNode(true);
+
         expect(clone.startIndex).toBe(0);
         expect(clone.endIndex).toBe(23);
     });
@@ -201,6 +216,7 @@ describe("Nodes", () => {
             nodeType = Number.NaN;
         }
         const element = new Doctype();
+
         expect(() => element.cloneNode()).toThrow(
             "Not implemented yet: doctype",
         );

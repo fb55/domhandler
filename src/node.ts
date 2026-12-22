@@ -120,7 +120,7 @@ export abstract class Node {
 
     /**
      * Clone this node, and optionally its children.
-     * @param shouldRecurse Clone child nodes as well.
+     * @param shouldRecurse - Clone child nodes as well.
      * @returns A clone of the node.
      */
     cloneNode<T extends Node>(this: T, shouldRecurse = false): T {
@@ -135,7 +135,7 @@ export abstract class DataNode extends Node {
     data: string;
 
     /**
-     * @param data The content of the data node
+     * @param data - The content of the data node
      */
     constructor(data: string) {
         super();
@@ -208,7 +208,7 @@ export abstract class NodeWithChildren extends Node {
     children: ChildNode[];
 
     /**
-     * @param children Children of the node. Only certain node types can have children.
+     * @param children - Children of the node. Only certain node types can have children.
      */
     constructor(children: ChildNode[]) {
         super();
@@ -299,10 +299,10 @@ export class Element extends NodeWithChildren {
     "x-attribsPrefix"?: Record<string, string>;
 
     /**
-     * @param name Name of the tag, eg. `div`, `span`.
-     * @param attribs Object mapping attribute names to attribute values.
-     * @param children Children of the node.
-     * @param type Node type used for the new node instance.
+     * @param name - Name of the tag, eg. `div`, `span`.
+     * @param attribs - Object mapping attribute names to attribute values.
+     * @param children - Children of the node.
+     * @param type - Node type used for the new node instance.
      */
     constructor(
         name: string,
@@ -353,7 +353,7 @@ export class Element extends NodeWithChildren {
 
 /**
  * Checks if `node` is an element node.
- * @param node Node to check.
+ * @param node - Node to check.
  * @returns `true` if the node is an element node.
  */
 export function isTag(node: Node): node is Element {
@@ -362,7 +362,7 @@ export function isTag(node: Node): node is Element {
 
 /**
  * Checks if `node` is a CDATA node.
- * @param node Node to check.
+ * @param node - Node to check.
  * @returns `true` if the node is a CDATA node.
  */
 export function isCDATA(node: Node): node is CDATA {
@@ -371,7 +371,7 @@ export function isCDATA(node: Node): node is CDATA {
 
 /**
  * Checks if `node` is a text node.
- * @param node Node to check.
+ * @param node - Node to check.
  * @returns `true` if the node is a text node.
  */
 export function isText(node: Node): node is Text {
@@ -380,7 +380,7 @@ export function isText(node: Node): node is Text {
 
 /**
  * Checks if `node` is a comment node.
- * @param node Node to check.
+ * @param node - Node to check.
  * @returns `true` if the node is a comment node.
  */
 export function isComment(node: Node): node is Comment {
@@ -389,7 +389,7 @@ export function isComment(node: Node): node is Comment {
 
 /**
  * Checks if `node` is a directive node.
- * @param node Node to check.
+ * @param node - Node to check.
  * @returns `true` if the node is a directive node.
  */
 export function isDirective(node: Node): node is ProcessingInstruction {
@@ -398,7 +398,7 @@ export function isDirective(node: Node): node is ProcessingInstruction {
 
 /**
  * Checks if `node` is a document node.
- * @param node Node to check.
+ * @param node - Node to check.
  * @returns `true` if the node is a document node.
  */
 export function isDocument(node: Node): node is Document {
@@ -407,7 +407,7 @@ export function isDocument(node: Node): node is Document {
 
 /**
  * Checks if `node` has children.
- * @param node Node to check.
+ * @param node - Node to check.
  * @returns `true` if the node has children.
  */
 export function hasChildren(node: Node): node is ParentNode {
@@ -419,8 +419,8 @@ export function hasChildren(node: Node): node is ParentNode {
  *
  * The cloned child lists are plain arrays, also where the original lists
  * are `Array` subclasses.
- * @param node Node to clone.
- * @param shouldRecurse Clone child nodes as well.
+ * @param node - Node to clone.
+ * @param shouldRecurse - Clone child nodes as well.
  * @returns A clone of the node.
  */
 export function cloneNode<T extends Node>(node: T, shouldRecurse = false): T {
