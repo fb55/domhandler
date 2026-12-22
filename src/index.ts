@@ -88,9 +88,9 @@ export class DomHandler {
     protected lastNode: DataNode | null = null;
 
     /**
-     * @param callback Called once parsing has completed.
-     * @param options Settings for the handler.
-     * @param elementCB Callback whenever a tag is closed.
+     * @param callback - Called once parsing has completed.
+     * @param options - Settings for the handler.
+     * @param elementCB - Callback whenever a tag is closed.
      */
     constructor(
         callback?: Callback | null,
