@@ -48,6 +48,18 @@ describe("DomHandler", () => {
         expect(element.startIndex).toBe(0);
         expect(element.endIndex).toBe(17);
     });
+
+    it("sets the end index of CDATA text that gets no text event", () => {
+        const handler = new Handler(null, { withEndIndices: true });
+        handler.onparserinit({ startIndex: 3, endIndex: 14 });
+        handler.oncdatastart();
+        handler.oncdataend();
+
+        expect(handler.dom[0]).toMatchObject({
+            endIndex: 14,
+            children: [{ startIndex: null, endIndex: 14 }],
+        });
+    });
 });
 
 function parse(
