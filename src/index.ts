@@ -41,13 +41,6 @@ export interface DomHandlerOptions {
     xmlMode?: boolean;
 }
 
-// Default options
-const defaultOptions: DomHandlerOptions = {
-    withStartIndices: false,
-    withEndIndices: false,
-    xmlMode: false,
-};
-
 interface ParserInterface {
     startIndex: number | null;
     endIndex: number | null;
@@ -100,7 +93,7 @@ export class DomHandler {
         // Make it possible to skip arguments, for backwards-compatibility
         if (typeof options === "function") {
             elementCB = options;
-            options = defaultOptions;
+            options = null;
         }
         if (callback !== null && typeof callback === "object") {
             options = callback;
@@ -108,7 +101,7 @@ export class DomHandler {
         }
 
         this.callback = callback ?? null;
-        this.options = options ?? defaultOptions;
+        this.options = options ?? {};
         this.elementCB = elementCB ?? null;
     }
 
