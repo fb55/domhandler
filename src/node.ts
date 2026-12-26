@@ -120,7 +120,7 @@ export abstract class Node {
 
     /**
      * Clone this node, and optionally its children.
-     * @param shouldRecurse Clone child nodes as well.
+     * @param shouldRecurse - Clone child nodes as well.
      * @returns A clone of the node.
      */
     cloneNode<T extends Node>(this: T, shouldRecurse = false): T {
@@ -135,7 +135,7 @@ export abstract class DataNode extends Node {
     data: string;
 
     /**
-     * @param data The content of the data node
+     * @param data - The content of the data node
      */
     constructor(data: string) {
         super();
@@ -208,7 +208,7 @@ export abstract class NodeWithChildren extends Node {
     children: ChildNode[];
 
     /**
-     * @param children Children of the node. Only certain node types can have children.
+     * @param children - Children of the node. Only certain node types can have children.
      */
     constructor(children: ChildNode[]) {
         super();
@@ -281,7 +281,7 @@ interface Attribute {
  */
 export class Element extends NodeWithChildren {
     name: string;
-    attribs: { [name: string]: string };
+    attribs: Record<string, string>;
     type: ElementType.Tag | ElementType.Script | ElementType.Style;
 
     /**
@@ -299,14 +299,14 @@ export class Element extends NodeWithChildren {
     "x-attribsPrefix"?: Record<string, string>;
 
     /**
-     * @param name Name of the tag, eg. `div`, `span`.
-     * @param attribs Object mapping attribute names to attribute values.
-     * @param children Children of the node.
-     * @param type Node type used for the new node instance.
+     * @param name - Name of the tag, eg. `div`, `span`.
+     * @param attribs - Object mapping attribute names to attribute values.
+     * @param children - Children of the node.
+     * @param type - Node type used for the new node instance.
      */
     constructor(
         name: string,
-        attribs: { [name: string]: string },
+        attribs: Record<string, string>,
         children: ChildNode[] = [],
         type:
             | ElementType.Tag
@@ -353,7 +353,7 @@ export class Element extends NodeWithChildren {
 
 /**
  * Checks if `node` is an element node.
- * @param node Node to check.
+ * @param node - Node to check.
  * @returns `true` if the node is an element node.
  */
 export function isTag(node: Node): node is Element {
@@ -362,7 +362,7 @@ export function isTag(node: Node): node is Element {
 
 /**
  * Checks if `node` is a CDATA node.
- * @param node Node to check.
+ * @param node - Node to check.
  * @returns `true` if the node is a CDATA node.
  */
 export function isCDATA(node: Node): node is CDATA {
@@ -371,7 +371,7 @@ export function isCDATA(node: Node): node is CDATA {
 
 /**
  * Checks if `node` is a text node.
- * @param node Node to check.
+ * @param node - Node to check.
  * @returns `true` if the node is a text node.
  */
 export function isText(node: Node): node is Text {
@@ -380,7 +380,7 @@ export function isText(node: Node): node is Text {
 
 /**
  * Checks if `node` is a comment node.
- * @param node Node to check.
+ * @param node - Node to check.
  * @returns `true` if the node is a comment node.
  */
 export function isComment(node: Node): node is Comment {
@@ -389,7 +389,7 @@ export function isComment(node: Node): node is Comment {
 
 /**
  * Checks if `node` is a directive node.
- * @param node Node to check.
+ * @param node - Node to check.
  * @returns `true` if the node is a directive node.
  */
 export function isDirective(node: Node): node is ProcessingInstruction {
@@ -398,7 +398,7 @@ export function isDirective(node: Node): node is ProcessingInstruction {
 
 /**
  * Checks if `node` is a document node.
- * @param node Node to check.
+ * @param node - Node to check.
  * @returns `true` if the node is a document node.
  */
 export function isDocument(node: Node): node is Document {
@@ -407,7 +407,7 @@ export function isDocument(node: Node): node is Document {
 
 /**
  * Checks if `node` has children.
- * @param node Node to check.
+ * @param node - Node to check.
  * @returns `true` if the node has children.
  */
 export function hasChildren(node: Node): node is ParentNode {
@@ -416,19 +416,28 @@ export function hasChildren(node: Node): node is ParentNode {
 
 /**
  * Clone a node, and optionally its children.
- * @param node Node to clone.
- * @param shouldRecurse Clone child nodes as well.
+ *
+ * The cloned child lists are plain arrays, also where the original lists
+ * are `Array` subclasses.
+ * @param node - Node to clone.
+ * @param shouldRecurse - Clone child nodes as well.
  * @returns A clone of the node.
  */
 export function cloneNode<T extends Node>(node: T, shouldRecurse = false): T {
-    let result: Node;
+    // Below the native depth budget, parents wait on the explicit stack.
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The public API returns T, but the implementation constructs clones by built-in node kind.
+    return copy(node, shouldRecurse ? 32 : 0) as Node as T;
+}
+
+function copy(node: Node, depth: number): ChildNode {
+    let result: ChildNode;
 
     if (isText(node)) {
         result = new Text(node.data);
     } else if (isComment(node)) {
         result = new Comment(node.data);
     } else if (isTag(node)) {
-        const children = shouldRecurse ? cloneChildren(node.children) : [];
+        const children = depth ? cloneChildren(node.children, depth) : [];
         const clone = new Element(
             node.name,
             { ...node.attribs },
@@ -450,37 +459,8 @@ export function cloneNode<T extends Node>(node: T, shouldRecurse = false): T {
         }
 
         result = clone;
-    } else if (isCDATA(node)) {
-        const children = shouldRecurse ? cloneChildren(node.children) : [];
-        const clone = new CDATA(children);
-        for (const child of children) {
-            child.parent = clone;
-        }
-        result = clone;
-    } else if (isDocument(node)) {
-        const children = shouldRecurse ? cloneChildren(node.children) : [];
-        const clone = new Document(children);
-        for (const child of children) {
-            child.parent = clone;
-        }
-
-        if (node["x-mode"]) {
-            clone["x-mode"] = node["x-mode"];
-        }
-
-        result = clone;
-    } else if (isDirective(node)) {
-        const instruction = new ProcessingInstruction(node.name, node.data);
-
-        if (node["x-name"] != null) {
-            instruction["x-name"] = node["x-name"];
-            instruction["x-publicId"] = node["x-publicId"];
-            instruction["x-systemId"] = node["x-systemId"];
-        }
-
-        result = instruction;
     } else {
-        throw new Error(`Not implemented yet: ${node.type}`);
+        result = copyOther(node, depth);
     }
 
     result.startIndex = node.startIndex;
@@ -490,21 +470,134 @@ export function cloneNode<T extends Node>(node: T, shouldRecurse = false): T {
         result.sourceCodeLocation = node.sourceCodeLocation;
     }
 
-    return result as T;
+    return result;
 }
 
-/**
- * Clone a list of child nodes.
- * @param childs The child nodes to clone.
- * @returns A list of cloned child nodes.
- */
-function cloneChildren(childs: ChildNode[]): ChildNode[] {
-    const children = childs.map((child) => cloneNode(child, true));
+// The rarer node types, kept out of `copy` so that it stays small.
+function copyOther(node: Node, depth: number): ChildNode {
+    if (isCDATA(node)) {
+        const children = depth ? cloneChildren(node.children, depth) : [];
+        const clone = new CDATA(children);
+        for (const child of children) {
+            child.parent = clone;
+        }
+        return clone;
+    }
+    if (isDocument(node)) {
+        const children = depth ? cloneChildren(node.children, depth) : [];
+        const clone = new Document(children);
+        for (const child of children) {
+            child.parent = clone;
+        }
 
+        if (node["x-mode"]) {
+            clone["x-mode"] = node["x-mode"];
+        }
+
+        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Documents share the clone path of child nodes.
+        return clone as Node as ChildNode;
+    }
+    if (isDirective(node)) {
+        const instruction = new ProcessingInstruction(node.name, node.data);
+
+        if (node["x-name"] != null) {
+            instruction["x-name"] = node["x-name"];
+            instruction["x-publicId"] = node["x-publicId"];
+            instruction["x-systemId"] = node["x-systemId"];
+        }
+
+        return instruction;
+    }
+    throw new Error(`Not implemented yet: ${node.type}`);
+}
+
+interface CloneFrame {
+    node: ParentNode;
+    children: ChildNode[];
+    clones: ChildNode[];
+    index: number;
+}
+
+// A frame for a parent with children; other nodes are copied right away.
+function suspend(node: Node): CloneFrame | ChildNode {
+    if (!(isTag(node) || isCDATA(node) || isDocument(node))) {
+        return copy(node, 0);
+    }
+    const { children } = node;
+    const { length } = children;
+    if (length === 0) return copy(node, 0);
+    return {
+        node,
+        children,
+        // oxlint-disable-next-line unicorn/no-new-array -- keep the list length at entry
+        clones: new Array<ChildNode>(length),
+        index: 0,
+    };
+}
+
+function cloneOnStack(node: Node): ChildNode {
+    const stack: CloneFrame[] = [];
+    let current = suspend(node);
+    while ("clones" in current || stack.length > 0) {
+        if ("clones" in current) {
+            stack.push(current);
+        } else {
+            const frame = stack[stack.length - 1];
+            frame.clones[frame.index - 1] = current;
+        }
+        const frame = stack[stack.length - 1];
+        while (
+            frame.index < frame.clones.length &&
+            !Reflect.has(frame.children, frame.index)
+        ) {
+            frame.index++;
+        }
+        if (frame.index < frame.clones.length) {
+            current = suspend(frame.children[frame.index++]);
+        } else {
+            stack.pop();
+            linkSiblings(frame.clones);
+            // As with recursion, the parent is read after its descendants.
+            // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Frames are created only for parent nodes.
+            const clone = copy(frame.node, 0) as ParentNode;
+            clone.children = frame.clones;
+            for (const child of frame.clones) {
+                child.parent = clone;
+            }
+            current = clone as ChildNode;
+        }
+    }
+    return current;
+}
+
+function cloneChildren(children: ChildNode[], depth: number): ChildNode[] {
+    const { length } = children;
+    if (length === 0) return [];
+    if (length === 1) {
+        return 0 in children
+            ? [cloneChild(children[0], depth)]
+            : // oxlint-disable-next-line unicorn/no-new-array -- keep the missing child as a hole
+              new Array<ChildNode>(1);
+    }
+    // oxlint-disable-next-line unicorn/no-new-array -- keep the list length at entry
+    const clones = new Array<ChildNode>(length);
+    for (let index = 0; index < clones.length; index++) {
+        // Like `map`, include inherited indices.
+        if (index in children) {
+            clones[index] = cloneChild(children[index], depth);
+        }
+    }
+    linkSiblings(clones);
+    return clones;
+}
+
+function linkSiblings(children: ChildNode[]): void {
     for (let index = 1; index < children.length; index++) {
         children[index].prev = children[index - 1];
         children[index - 1].next = children[index];
     }
+}
 
-    return children;
+function cloneChild(node: ChildNode, depth: number): ChildNode {
+    return depth === 1 ? cloneOnStack(node) : copy(node, depth - 1);
 }

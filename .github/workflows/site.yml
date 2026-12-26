@@ -1,4 +1,4 @@
-name: Deploy TypeDoc docs to GitHub Pages
+name: Deploy docs to GitHub Pages
 
 # Based on https://raw.githubusercontent.com/actions/starter-workflows
 

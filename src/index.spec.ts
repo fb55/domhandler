@@ -1,34 +1,64 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+
 import { Parser, type ParserOptions } from "htmlparser2";
-import { describe, expect, test } from "vitest";
+import { describe, expect, it } from "vitest";
+
 import Handler, { type DomHandlerOptions, type Node } from "./index.js";
 
-const basePath = resolve(fileURLToPath(import.meta.url), "..", "__fixtures__");
+const basePath = resolve(import.meta.dirname, "__fixtures__");
+
+interface Fixture {
+    name: string;
+    html: string;
+    options?: DomHandlerOptions & ParserOptions;
+    expected: unknown;
+}
 
 describe("DomHandler", () => {
     const fixtures = readdirSync(basePath)
         .filter((name) => name.endsWith(".json"))
         .map((name) => resolve(basePath, name))
-        .map((path) => JSON.parse(readFileSync(path, "utf8")));
-    for (const { name, html, options = {}, expected } of fixtures) {
-        test(name, () => {
-            const result = parse(html, options);
+        .map(
+            // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The checked-in test fixtures use the Fixture schema.
+            (path) => JSON.parse(readFileSync(path, "utf8")) as Fixture,
+        );
 
-            compare(result, expected);
+    it.each(fixtures)("$name", ({ html, options = {}, expected }) => {
+        const [streamed, complete] = parse(html, options);
+
+        expect(streamed).toStrictEqual(complete);
+
+        compare(streamed, expected);
+    });
+
+    it("preserves options when callback is explicitly null", () => {
+        const handler = new Handler(null, {
+            withStartIndices: true,
+            withEndIndices: true,
+            xmlMode: true,
         });
-    }
+        new Parser(handler, { xmlMode: true }).parseComplete(
+            "<script>x</script>",
+        );
+
+        const [element] = handler.dom;
+
+        expect(element.type).toBe("tag");
+        expect(element.startIndex).toBe(0);
+        expect(element.endIndex).toBe(17);
+    });
 });
 
 function parse(
     data: string,
     options: DomHandlerOptions & ParserOptions,
-): Node[] {
+): [Node[], Node[]] {
     const results: Node[][] = [];
 
     const handler = new Handler((error: Error | null, actual: Node[]) => {
         expect(error).toBeNull();
+
         results.push(actual);
     }, options);
 
@@ -44,24 +74,24 @@ function parse(
     // Then parse everything
     parser.parseComplete(data);
 
-    // Ensure streaming doesn't change anything.
-    expect(results[0]).toEqual(results[1]);
-
-    return results[0];
+    return [results[0], results[1]];
 }
 
-function compare(actual: unknown, expected: unknown) {
+function compare(actual: unknown, expected: unknown): void {
     if (
         typeof expected !== "object" ||
         expected === null ||
         typeof actual !== "object" ||
         actual === null
     ) {
+        // oxlint-disable-next-line vitest/no-conditional-expect -- The recursive comparison checks primitive values and null directly.
         expect(actual).toBe(expected);
     } else {
-        for (const property in expected) {
+        for (const [property, value] of Object.entries(expected)) {
+            // oxlint-disable-next-line vitest/no-conditional-expect -- The recursive comparison checks each expected object property.
             expect(actual).toHaveProperty([property]);
-            compare(actual[property as never], expected[property as never]);
+
+            compare(Reflect.get(actual, property), value);
         }
     }
 }

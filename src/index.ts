@@ -1,4 +1,5 @@
 import { ElementType } from "domelementtype";
+
 import {
     CDATA,
     type ChildNode,
@@ -87,9 +88,9 @@ export class DomHandler {
     protected lastNode: DataNode | null = null;
 
     /**
-     * @param callback Called once parsing has completed.
-     * @param options Settings for the handler.
-     * @param elementCB Callback whenever a tag is closed.
+     * @param callback - Called once parsing has completed.
+     * @param options - Settings for the handler.
+     * @param elementCB - Callback whenever a tag is closed.
      */
     constructor(
         callback?: Callback | null,
@@ -101,7 +102,7 @@ export class DomHandler {
             elementCB = options;
             options = defaultOptions;
         }
-        if (typeof callback === "object") {
+        if (callback !== null && typeof callback === "object") {
             options = callback;
             callback = undefined;
         }
@@ -140,6 +141,7 @@ export class DomHandler {
     onclosetag(): void {
         this.lastNode = null;
 
+        // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Each closing tag matches an element pushed above the document root.
         const element = this.tagStack.pop() as Element;
 
         if (this.options.withEndIndices && this.parser) {
@@ -149,7 +151,7 @@ export class DomHandler {
         if (this.elementCB) this.elementCB(element);
     }
 
-    onopentag(name: string, attribs: { [key: string]: string }): void {
+    onopentag(name: string, attribs: Record<string, string>): void {
         const type = this.options.xmlMode ? ElementType.Tag : undefined;
         const element = new Element(name, attribs, undefined, type);
         this.addNode(element);
@@ -218,9 +220,10 @@ export class DomHandler {
 
     protected addNode(node: ChildNode): void {
         const parent = this.tagStack[this.tagStack.length - 1];
-        const previousSibling = parent.children[parent.children.length - 1] as
-            | ChildNode
-            | undefined;
+        const previousSibling =
+            parent.children.length === 0
+                ? undefined
+                : parent.children[parent.children.length - 1];
 
         if (this.options.withStartIndices && this.parser) {
             node.startIndex = this.parser.startIndex;
