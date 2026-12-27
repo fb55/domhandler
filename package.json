@@ -19,7 +19,8 @@
     "files": [
         "dist",
         "src",
-        "!**/*.spec.ts"
+        "!**/*.spec.ts",
+        "!**/__fixtures__/**"
     ],
     "type": "module",
     "sideEffects": false,
