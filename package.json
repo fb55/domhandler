@@ -17,10 +17,7 @@
         "url": "https://github.com/fb55/domhandler?sponsor=1"
     },
     "files": [
-        "dist",
-        "src",
-        "!**/*.spec.ts",
-        "!**/__fixtures__/**"
+        "dist"
     ],
     "type": "module",
     "sideEffects": false,
