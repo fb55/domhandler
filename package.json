@@ -18,9 +18,7 @@
     },
     "files": [
         "dist",
-        "src",
-        "!**/*.spec.ts",
-        "!**/__fixtures__/**"
+        "!**/*.map"
     ],
     "type": "module",
     "sideEffects": false,
@@ -34,7 +32,7 @@
     },
     "scripts": {
         "build": "tsc -p tsconfig.build.json",
-        "build:docs": "npm run build && node -e \"require('node:fs').rmSync('docs', { recursive: true, force: true })\" && typeref",
+        "build:docs": "npm run build -- --declarationMap && node -e \"require('node:fs').rmSync('docs', { recursive: true, force: true })\" && typeref",
         "format": "npm run lint:ox -- --fix && npm run format:ox",
         "format:ox": "oxfmt",
         "lint": "npm run lint:ox && tsc && npm run format:ox -- --check",
