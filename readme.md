@@ -72,9 +72,9 @@ The default value is `false`.
 ## Option: `withEndIndices`
 
 Add an `endIndex` property to nodes.
-It is the offset of the node's last character (not the one after it) in the input,
-also when the input is written to the parser in chunks, and `null` if the parser
-reports no positions.
+It is the offset of the node's last character in the input, also when the input is
+written to the parser in chunks, and `null` if the parser reports no positions.
+If an element has no end tag, the parser decides where it ends.
 The default value is `false`.
 
 ---
