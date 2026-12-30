@@ -65,15 +65,16 @@ Output:
 ## Option: `withStartIndices`
 
 Add a `startIndex` property to nodes.
-When the parser provides location information, `startIndex` identifies the start
-of the node in the document, for both streamed and complete input.
+It is the offset of the node's first character in the input, also when the input
+is written to the parser in chunks, and `null` if the parser reports no positions.
 The default value is `false`.
 
 ## Option: `withEndIndices`
 
 Add an `endIndex` property to nodes.
-When the parser provides location information, `endIndex` identifies the end
-of the node in the document, for both streamed and complete input.
+It is the offset of the node's last character (not the one after it) in the input,
+also when the input is written to the parser in chunks, and `null` if the parser
+reports no positions.
 The default value is `false`.
 
 ---
