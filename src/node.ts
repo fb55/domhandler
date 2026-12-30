@@ -1,3 +1,4 @@
+/* oxlint-disable max-classes-per-file, max-lines -- The classes of all node types, and the functions that clone them. */
 import { ElementType, isTag as isTagRaw } from "domelementtype";
 
 interface SourceCodeLocation {
@@ -304,6 +305,7 @@ export class Element extends NodeWithChildren {
      * @param children - Children of the node.
      * @param type - Node type used for the new node instance.
      */
+    // oxlint-disable-next-line max-params -- Callers pass these by position.
     constructor(
         name: string,
         attribs: Record<string, string>,
@@ -311,6 +313,7 @@ export class Element extends NodeWithChildren {
         type:
             | ElementType.Tag
             | ElementType.Script
+            // oxlint-disable-next-line no-nested-ternary -- The name decides between three types.
             | ElementType.Style = name === "script"
             ? ElementType.Script
             : name === "style"
@@ -430,6 +433,7 @@ export function cloneNode<T extends Node>(node: T, shouldRecurse = false): T {
 }
 
 function copy(node: Node, depth: number): ChildNode {
+    // oxlint-disable-next-line init-declarations -- The branches below assign the copy.
     let result: ChildNode;
 
     if (isText(node)) {

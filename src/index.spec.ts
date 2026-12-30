@@ -15,12 +15,14 @@ interface Fixture {
     expected: unknown;
 }
 
+// oxlint-disable-next-line vitest/prefer-lowercase-title -- The name of the class.
 describe("DomHandler", () => {
+    // oxlint-disable-next-line node/no-sync -- The suite lists its fixtures while it loads.
     const fixtures = readdirSync(basePath)
         .filter((name) => name.endsWith(".json"))
         .map((name) => resolve(basePath, name))
         .map(
-            // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The checked-in test fixtures use the Fixture schema.
+            // oxlint-disable-next-line node/no-sync, typescript/no-unsafe-type-assertion -- The suite reads its fixtures while it loads, and all of them use the `Fixture` schema.
             (path) => JSON.parse(readFileSync(path, "utf8")) as Fixture,
         );
 
