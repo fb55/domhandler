@@ -65,15 +65,16 @@ Output:
 ## Option: `withStartIndices`
 
 Add a `startIndex` property to nodes.
-When the parser is used in a non-streaming fashion, `startIndex` is an integer
-indicating the position of the start of the node in the document.
+It is the offset of the node's first character in the input, also when the input
+is written to the parser in chunks, and `null` if the parser reports no positions.
 The default value is `false`.
 
 ## Option: `withEndIndices`
 
 Add an `endIndex` property to nodes.
-When the parser is used in a non-streaming fashion, `endIndex` is an integer
-indicating the position of the end of the node in the document.
+It is the offset of the node's last character in the input, also when the input is
+written to the parser in chunks, and `null` if the parser reports no positions.
+If an element has no end tag, the parser decides where it ends.
 The default value is `false`.
 
 ---
