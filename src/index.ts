@@ -20,16 +20,16 @@ export * from "./node.js";
 export interface DomHandlerOptions {
     /**
      * Add a `startIndex` property to nodes.
-     * When the parser is used in a non-streaming fashion, `startIndex` is an integer
-     * indicating the position of the start of the node in the document.
+     * When the parser provides location information, `startIndex` identifies the start
+     * of the node in the document, for both streamed and complete input.
      * @default false
      */
     withStartIndices?: boolean;
 
     /**
      * Add an `endIndex` property to nodes.
-     * When the parser is used in a non-streaming fashion, `endIndex` is an integer
-     * indicating the position of the end of the node in the document.
+     * When the parser provides location information, `endIndex` identifies the end
+     * of the node in the document, for both streamed and complete input.
      * @default false
      */
     withEndIndices?: boolean;
