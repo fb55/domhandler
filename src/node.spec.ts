@@ -199,6 +199,17 @@ describe("Nodes", () => {
         );
     });
 
+    it("should preserve explicit null source locations when cloning", () => {
+        const element = new Element("tbody", {});
+
+        expect(element.cloneNode()).not.toHaveProperty("sourceCodeLocation");
+
+        // The parse5 adapter sets a null location on implicit elements.
+        element.sourceCodeLocation = null;
+
+        expect(element.cloneNode().sourceCodeLocation).toBeNull();
+    });
+
     it("should clone startIndex and endIndex", () => {
         const result = parse("<div foo=bar><div><div>", {
             withStartIndices: true,

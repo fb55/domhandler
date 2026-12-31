@@ -466,7 +466,7 @@ function copy(node: Node, depth: number): ChildNode {
     result.startIndex = node.startIndex;
     result.endIndex = node.endIndex;
 
-    if (node.sourceCodeLocation != null) {
+    if (node.sourceCodeLocation !== undefined) {
         result.sourceCodeLocation = node.sourceCodeLocation;
     }
 
