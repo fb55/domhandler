@@ -65,20 +65,13 @@ const config: OxlintConfig = defineConfig({
         eqeqeq: ["error", "smart"],
         "one-var": ["error", "never"],
         "func-style": ["error", "declaration", { allowTypeAnnotation: true }],
-        // In a module, a function declared in a block is scoped to that block.
+        // Contradicts func-style, which asks for declarations. In a module, one in a block is scoped to that block.
         "no-inner-declarations": [
             "error",
             "functions",
             { blockScopedFunctions: "allow" },
         ],
-        "prefer-arrow-callback": ["error", { allowNamedFunctions: true }],
         "prefer-destructuring": ["error", { object: true, array: false }],
-        "capitalized-comments": [
-            "error",
-            "always",
-            // (Lines continuing a comment continue its sentence.)
-            { ignorePattern: "oxfmt-ignore", ignoreConsecutiveComments: true },
-        ],
         yoda: ["error", "never"],
         curly: ["error", "multi-line"],
         "no-unused-vars": [
@@ -94,27 +87,11 @@ const config: OxlintConfig = defineConfig({
             { pattern: String.raw`\.spec\.ts$` },
         ],
         "vitest/consistent-test-it": ["error", { fn: "it" }],
-        "unicorn/numeric-separators-style": [
-            "error",
-            { hexadecimal: { onlyIfContainsSeparator: true } },
-        ],
         "typescript/explicit-member-accessibility": [
             "error",
             { accessibility: "no-public" },
         ],
-        "typescript/explicit-function-return-type": [
-            "error",
-            { allowExpressions: true },
-        ],
-        "typescript/no-confusing-void-expression": [
-            "error",
-            { ignoreArrowShorthand: true },
-        ],
-        "typescript/switch-exhaustiveness-check": [
-            "error",
-            { considerDefaultExhaustiveForUnions: true },
-        ],
-        "vitest/prefer-lowercase-title": ["error", { ignore: ["describe"] }],
+        "typescript/explicit-function-return-type": "error",
 
         // Opt in to individual restriction rules.
         "no-alert": "error",
@@ -174,38 +151,19 @@ const config: OxlintConfig = defineConfig({
 
         // DOM node type IDs are standardized numbers, and T is a conventional type parameter.
         ...off("no-magic-numbers", "id-length"),
+        // Contradicts oxfmt, which removes the parentheses this rule asks for.
+        ...off("unicorn/no-nested-ternary"),
         // Node APIs use null for absent links.
         ...off("unicorn/no-null"),
         // Modern syntax and the runtime's features are fine.
-        ...off(
-            "no-continue",
-            "no-ternary",
-            "no-nested-ternary",
-            "unicorn/no-nested-ternary",
-            "promise/avoid-new",
-            "node/no-sync",
-            "import/no-nodejs-modules",
-        ),
-        // Async functions without `await` return their values and errors as promises.
-        ...off("require-await", "typescript/require-await"),
+        ...off("no-ternary", "import/no-nodejs-modules"),
         // Sizes, and orders that do not follow the code's structure.
-        ...off(
-            "max-params",
-            "max-statements",
-            "max-lines",
-            "max-lines-per-function",
-            "max-classes-per-file",
-            "unicorn/max-nested-calls",
-            "sort-keys",
-            "no-inline-comments",
-            "init-declarations",
-        ),
+        ...off("max-statements", "sort-keys"),
         // Let the formatter sort imports and keep the existing module structure.
         ...off(
             "sort-imports",
             "import/consistent-type-specifier-style",
             "import/no-named-export",
-            "import/prefer-default-export",
             "import/group-exports",
             "import/exports-last",
         ),
@@ -213,15 +171,14 @@ const config: OxlintConfig = defineConfig({
         ...off(
             "jsdoc/require-param-type",
             "jsdoc/require-returns-type",
-            "jsdoc/require-yields-type",
-            "jsdoc/require-throws-type",
             "typescript/prefer-readonly-parameter-types",
         ),
-        // Tests import their APIs explicitly and check exact values.
+        // A test can check many properties, and does not have to count its assertions.
+        ...off("vitest/prefer-expect-assertions", "vitest/max-expects"),
         ...off(
-            "vitest/prefer-expect-assertions",
+            // Contradicts vitest/prefer-importing-vitest-globals.
             "vitest/no-importing-vitest-globals",
-            "vitest/max-expects",
+            // Contradict vitest/prefer-strict-boolean-matchers.
             "vitest/prefer-to-be-truthy",
             "vitest/prefer-to-be-falsy",
         ),

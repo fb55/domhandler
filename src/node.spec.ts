@@ -1,3 +1,4 @@
+/* oxlint-disable max-classes-per-file -- Two tests declare a class of their own. */
 import { ElementType } from "domelementtype";
 import { Parser, type ParserOptions } from "htmlparser2";
 import { assert, describe, expect, it } from "vitest";
@@ -23,7 +24,8 @@ import {
     Text,
 } from "./node.js";
 
-describe("Nodes", () => {
+// oxlint-disable-next-line max-lines-per-function -- The suite holds all tests of the nodes.
+describe("nodes", () => {
     it("should serialize to a Jest snapshot", () => {
         const result = parse(
             "<html><!-- A Comment --><title>The Title</title><body>Hello world<input disabled type=text></body></html>",
@@ -123,7 +125,7 @@ describe("Nodes", () => {
             const text = new Text("original");
             // Reading the title changes the text and adds a child to the outer list.
             const attribs = {
-                get title() {
+                get title(): string {
                     text.data = "updated";
                     parent.children.push(new Text("added"));
                     return "label";
