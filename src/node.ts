@@ -432,6 +432,17 @@ export function cloneNode<T extends Node>(node: T, shouldRecurse = false): T {
     return copy(node, shouldRecurse ? 32 : 0) as Node as T;
 }
 
+// The parse5 adapter uses null-prototype maps so names like "constructor" are absent until set.
+function copyAttributes(
+    attributes: Record<string, string>,
+): Record<string, string> {
+    const result = { ...attributes };
+    if (Object.getPrototypeOf(attributes) === null) {
+        Object.setPrototypeOf(result, null);
+    }
+    return result;
+}
+
 function copy(node: Node, depth: number): ChildNode {
     // oxlint-disable-next-line init-declarations -- The branches below assign the copy.
     let result: ChildNode;
@@ -444,7 +455,7 @@ function copy(node: Node, depth: number): ChildNode {
         const children = depth ? cloneChildren(node.children, depth) : [];
         const clone = new Element(
             node.name,
-            { ...node.attribs },
+            copyAttributes(node.attribs),
             children,
             node.type,
         );
@@ -456,10 +467,12 @@ function copy(node: Node, depth: number): ChildNode {
             clone.namespace = node.namespace;
         }
         if (node["x-attribsNamespace"]) {
-            clone["x-attribsNamespace"] = { ...node["x-attribsNamespace"] };
+            clone["x-attribsNamespace"] = copyAttributes(
+                node["x-attribsNamespace"],
+            );
         }
         if (node["x-attribsPrefix"]) {
-            clone["x-attribsPrefix"] = { ...node["x-attribsPrefix"] };
+            clone["x-attribsPrefix"] = copyAttributes(node["x-attribsPrefix"]);
         }
 
         result = clone;
